@@ -12,15 +12,12 @@ All SUMO/TraCI calls and heavy I/O are mocked so that:
 
 from __future__ import annotations
 
-import os
 import sys
-import types
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 import pytest
-import numpy as np
 
 # Ensure repo root is on path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

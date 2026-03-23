@@ -200,8 +200,6 @@ def run_simulation(
             "TraCI not found.  Install SUMO and ensure 'traci' is importable."
         )
 
-    from simulation.agent import DQNAgent
-
     # ── Start SUMO ──────────────────────────────────────────────────────────
     binary = "sumo-gui" if use_gui else "sumo"
     if shutil.which(binary) is None:
@@ -308,11 +306,9 @@ def _run_episode(
     if use_gui:
         screen_dir.mkdir(parents=True, exist_ok=True)
 
-    prev_halted: Dict[str, float] = {ts: 0.0 for ts in all_tls}
     total_reward: Dict[str, float] = {ts: 0.0 for ts in all_tls}
 
     sim_step = 0
-    done = False
 
     while sim_step < steps:
         # ── Build observations ───────────────────────────────────────────
@@ -612,9 +608,15 @@ def render_frame(
     except ImportError:
         return
 
-    BG = "#0D1117"; EDGE_CLR = "#2D3748"; JN_CLR = "#4A5568"
-    TLS_GREEN = "#38A169"; TLS_RED = "#E53E3E"; TLS_YEL = "#D69E2E"
-    VEH_FAST = "#63B3ED"; VEH_SLOW = "#F6AD55"; VEH_STOP = "#FC8181"
+    BG = "#0D1117"
+    EDGE_CLR = "#2D3748"
+    JN_CLR = "#4A5568"
+    TLS_GREEN = "#38A169"
+    TLS_RED = "#E53E3E"
+    TLS_YEL = "#D69E2E"
+    VEH_FAST = "#63B3ED"
+    VEH_SLOW = "#F6AD55"
+    VEH_STOP = "#FC8181"
 
     fig, ax = plt.subplots(figsize=(13, 8))
     fig.patch.set_facecolor(BG)
@@ -637,7 +639,9 @@ def render_frame(
     for jid, jx, jy in net_geom["junctions"]:
         if jid in tls_ids:
             s = tls_states.get(jid, "")
-            n_g = s.upper().count("G"); n_r = s.upper().count("R"); n_y = s.upper().count("Y")
+            n_g = s.upper().count("G")
+            n_r = s.upper().count("R")
+            n_y = s.upper().count("Y")
             colour = TLS_GREEN if n_g >= n_r and n_g >= n_y else (TLS_YEL if n_y >= n_r else TLS_RED)
             ax.plot(jx, jy, "o", color=colour, markersize=13,
                     markeredgecolor="white", markeredgewidth=0.8, zorder=3)
@@ -679,7 +683,9 @@ def render_frame(
 
     progress = min(step / max(total_steps, 1), 1.0)
     axb = fig.add_axes([0.12, 0.03, 0.78, 0.018])
-    axb.set_xlim(0, 1); axb.set_ylim(0, 1); axb.axis("off")
+    axb.set_xlim(0, 1)
+    axb.set_ylim(0, 1)
+    axb.axis("off")
     axb.set_facecolor(BG)
     axb.axvspan(0, progress, color="#2196F3", alpha=0.85)
     axb.axvspan(progress, 1, color="#333", alpha=0.5)
@@ -701,7 +707,9 @@ def make_gif(
 ) -> bool:
     """Render frames with matplotlib and assemble into a GIF via ffmpeg."""
     try:
-        import matplotlib  # type: ignore
+        import importlib.util
+        if importlib.util.find_spec("matplotlib") is None:
+            raise ImportError
     except ImportError:
         logger.warning("matplotlib not available – skipping GIF.")
         return False

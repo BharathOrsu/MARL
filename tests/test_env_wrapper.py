@@ -9,7 +9,7 @@ All TraCI calls are mocked so that SUMO does not need to be installed.
 import sys
 import os
 import types
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
@@ -88,7 +88,6 @@ from simulation.env_wrapper import (  # noqa: E402 – must follow stub injectio
     DEFAULT_BETA,
     DEFAULT_GAMMA,
     DEFAULT_DELTA,
-    SPILLBACK_THRESHOLD,
     MAX_LANE_VEHICLES,
     MAX_WAIT_TIME,
 )
@@ -203,7 +202,6 @@ class TestReward:
         r = env._compute_reward("A0")
 
         in_lanes  = env._lane_map["A0"]
-        out_lanes = env._out_lane_map["A0"]
         n_agents  = len(env.ts_ids)
 
         # throughput

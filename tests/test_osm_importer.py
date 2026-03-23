@@ -10,13 +10,11 @@ All external HTTP calls and subprocess invocations are mocked so that:
 
 from __future__ import annotations
 
-import json
 import os
 import sys
-import types
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -25,7 +23,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from simulation.osm_importer import (
     _clamp_bbox,
-    _find_sumo_tool,
     _write_synthetic_routes,
     search_location,
     download_osm,
@@ -204,7 +201,7 @@ class TestConvertToSumo:
         with patch("simulation.osm_importer._find_sumo_tool", return_value=fake_netconvert):
             with patch("subprocess.run") as mock_run:
                 mock_run.return_value = MagicMock(returncode=0, stderr="", stdout="")
-                result = convert_to_sumo(osm_file, net_file)
+                convert_to_sumo(osm_file, net_file)
 
         mock_run.assert_called_once()
         cmd = mock_run.call_args[0][0]
@@ -251,7 +248,6 @@ class TestGenerateRoutes:
     def test_uses_randomtrips_when_available(self, tmp_path):
         net_file    = str(tmp_path / "map.net.xml")
         route_file  = str(tmp_path / "map.rou.xml")
-        trips_file  = route_file.replace(".rou.xml", ".trips.xml")
         Path(net_file).write_text("<net/>")
         # Simulate duarouter writing the route file
         def fake_run(cmd, **kwargs):

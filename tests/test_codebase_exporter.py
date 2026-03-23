@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
 from zipfile import ZipFile
 
 from simulation.codebase_exporter import create_codebase_zip
